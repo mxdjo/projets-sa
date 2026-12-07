@@ -18,16 +18,18 @@ if [[ ! -d "$APP/.git" ]]; then
 fi
 
 cd "$APP"
-grep -q '^APP_KEY=base64:' .env || php artisan key:generate --force
 
-PREMIERE=0
-[[ -f storage/framework/down || ! -f public/build/manifest.json ]] && PREMIERE=1
-[[ $PREMIERE -eq 0 ]] && php artisan down --retry=30 || true
+# Maintenance seulement si l'application est déjà installée (vendor/ et assets présents).
+if [[ -f vendor/autoload.php && -f public/build/manifest.json && ! -f storage/framework/down ]]; then
+  php artisan down --retry=30 || true
+fi
 
 git fetch --quiet origin "$BRANCHE"
 git reset --hard "origin/$BRANCHE"
 
 composer install --no-dev --optimize-autoloader --no-interaction
+# La clé se génère après composer : artisan a besoin de vendor/.
+grep -q '^APP_KEY=base64:' .env || php artisan key:generate --force
 npm ci --no-audit --no-fund
 npm run build
 rm -rf node_modules
