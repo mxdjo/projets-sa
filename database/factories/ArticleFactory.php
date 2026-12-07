@@ -3,7 +3,7 @@
 namespace Database\Factories;
 
 use App\Models\Article;
-use App\Support\Categories;
+use App\Models\Categorie;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /** @extends Factory<Article> */
@@ -13,7 +13,7 @@ class ArticleFactory extends Factory
     {
         return [
             'nom' => 'Article '.fake()->unique()->colorName(),
-            'categorie' => fake()->randomElement(Categories::noms()),
+            'categorie' => fake()->randomElement(Categorie::noms()->all()),
             'prix' => 10000,
             'stock' => 10,
             'whatsapp' => null,

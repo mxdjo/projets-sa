@@ -21,7 +21,7 @@
             <label>Nom de l'article<input name="nom" value="{{ old('nom', $article->nom) }}" placeholder="Ex : Pagne HU bleu" required maxlength="120"></label>
             <label>Catégorie<select name="categorie" required>
                 <option value="" disabled @selected(! old('categorie', $article->categorie))>— Choisir —</option>
-                @foreach (\App\Support\Categories::noms() as $c)
+                @foreach (\App\Models\Categorie::noms() as $c)
                     <option value="{{ $c }}" @selected(old('categorie', $article->categorie) === $c)>{{ $c }}</option>
                 @endforeach
             </select></label>

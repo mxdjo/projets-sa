@@ -12,7 +12,7 @@ return new class extends Migration
             $table->id();
             $table->foreignId('user_id')->nullable()->constrained()->nullOnDelete(); // auteur
             $table->string('nom', 120);
-            $table->string('categorie', 60)->index(); // voir App\Support\Categories
+            $table->string('categorie', 60)->index(); // nom d'une catégorie (table categories)
             $table->unsignedInteger('prix'); // en FCFA
             $table->unsignedInteger('stock')->default(0);
             $table->string('whatsapp', 20)->nullable(); // vide : numéro de la responsable

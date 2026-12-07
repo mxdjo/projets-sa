@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Article;
+use App\Models\Categorie;
 use App\Models\Parametre;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -29,6 +30,7 @@ class TableauDeBordController extends Controller
             ],
             'whatsapp' => Parametre::whatsappResponsable(),
             'comptes' => $comptes,
+            'categories' => Categorie::query()->ordonnees()->withCount('articles')->get(),
             'membre' => $membre,
             'articles' => Article::query()->with('auteur')->latest()->latest('id')
                 ->when($membre === 'aucun', fn ($q) => $q->whereNull('user_id'))

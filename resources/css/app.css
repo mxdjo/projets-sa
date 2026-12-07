@@ -95,3 +95,9 @@ footer{text-align:center;padding:24px 20px 40px;color:var(--muted);font-size:.9r
 .photo-zone{display:flex;flex-direction:column;gap:8px}
 .photo-zone .prev{width:120px;height:120px;transition:transform .2s}
 .pivots{display:flex;gap:6px;flex-wrap:wrap}
+.bandeau{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin:12px 0 16px;padding:12px 16px;border-radius:12px;font-weight:600}
+.bandeau.ok{background:#d9f7e6;color:#0f5132;border:1px solid #7fd4a6}
+.bandeau.ko{background:var(--danger-bg);color:var(--danger);border:1px solid var(--ko)}
+.bandeau ul{margin:0;padding-left:18px}
+.bandeau button{background:none;border:0;font-size:1.3rem;line-height:1;cursor:pointer;color:inherit}
+@media (prefers-color-scheme: dark){.bandeau.ok{background:#12372a;color:#b9f0d2;border-color:#2d7a55}}

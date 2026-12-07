@@ -3,7 +3,6 @@
 namespace App\Http\Requests;
 
 use App\Services\Photos;
-use App\Support\Categories;
 use App\Support\Whatsapp;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -37,7 +36,7 @@ class ArticleRequest extends FormRequest
 
         return [
             'nom' => ['required', 'string', 'max:120'],
-            'categorie' => ['required', Rule::in(Categories::noms())],
+            'categorie' => ['required', Rule::exists('categories', 'nom')],
             'prix' => ['required', 'integer', 'min:1', 'max:100000000'],
             'stock' => ['required', 'integer', 'min:0', 'max:100000'],
             'photo' => [$creation ? 'required' : 'nullable', 'image', 'max:10240'],

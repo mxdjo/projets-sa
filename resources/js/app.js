@@ -45,3 +45,9 @@ document.querySelectorAll('[data-photo]').forEach(zone => {
     appliquer((Number(rotation.value) + Number(b.dataset.pivot)) % 360);
   }));
 });
+
+// Bandeau de confirmation : visible en haut de l'écran, fermable.
+document.querySelectorAll('[data-bandeau]').forEach(b => {
+  if (!location.hash) b.scrollIntoView({ block: 'center' });
+  b.querySelector('[data-fermer]').addEventListener('click', () => b.remove());
+});

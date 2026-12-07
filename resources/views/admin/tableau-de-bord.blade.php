@@ -63,6 +63,44 @@
             </table>
         </div>
 
+        <h3 id="categories">🏷️ Catégories</h3>
+        <p class="aide">Les membres choisissent la catégorie de leurs articles dans cette liste. L'emoji s'affiche quand un article n'a pas de photo.
+            Renommer une catégorie met à jour ses articles ; une catégorie ne peut être supprimée que si aucun article ne l'utilise.</p>
+        <form method="post" action="{{ route('admin.categories.store') }}" class="form">
+            @csrf
+            <label>Nouvelle catégorie<input name="nom" placeholder="ex. Porte-clés" required maxlength="60"></label>
+            <label>Emoji (facultatif)<input name="emoji" placeholder="ex. 🔑" maxlength="16"></label>
+            <button class="btn">Ajouter la catégorie</button>
+        </form>
+        <div class="tableau" style="margin-top:14px">
+            <table>
+                <thead><tr><th>Catégorie</th><th>Articles</th><th></th></tr></thead>
+                <tbody>
+                @foreach ($categories as $categorie)
+                    <tr>
+                        <td>
+                            <form method="post" action="{{ route('admin.categories.update', $categorie) }}">
+                                @csrf @method('put')
+                                <input name="emoji" value="{{ $categorie->emoji }}" maxlength="16" style="width:56px" aria-label="Emoji de {{ $categorie->nom }}">
+                                <input name="nom" value="{{ $categorie->nom }}" required maxlength="60" aria-label="Nom de la catégorie {{ $categorie->nom }}">
+                                <button class="btn edit">Enregistrer</button>
+                            </form>
+                        </td>
+                        <td>{{ $categorie->articles_count }}</td>
+                        <td>
+                            @if ($categorie->articles_count === 0)
+                                <form method="post" action="{{ route('admin.categories.destroy', $categorie) }}"
+                                      onsubmit="return confirm(@js('Supprimer la catégorie « '.$categorie->nom.' » ?'))">
+                                    @csrf @method('delete')<button class="btn del">Supprimer</button>
+                                </form>
+                            @endif
+                        </td>
+                    </tr>
+                @endforeach
+                </tbody>
+            </table>
+        </div>
+
         <h3 id="articles">🧺 Articles et membres qui les ont ajoutés</h3>
         <form method="get" action="{{ route('admin.tableau-de-bord') }}#articles" class="form" style="grid-template-columns:minmax(200px,320px) auto">
             <label>Ajouté par<select name="membre" onchange="this.form.submit()">

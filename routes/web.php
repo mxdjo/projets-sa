@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\AccueilController;
 use App\Http\Controllers\Admin\ArticleController;
+use App\Http\Controllers\Admin\CategoriesController;
 use App\Http\Controllers\Admin\ComptesController;
 use App\Http\Controllers\Admin\ConnexionController;
 use App\Http\Controllers\Admin\MonCompteController;
@@ -39,6 +40,9 @@ Route::prefix('admin')->name('admin.')->group(function () {
             Route::post('comptes', [ComptesController::class, 'store'])->name('comptes.store');
             Route::put('comptes/{compte}', [ComptesController::class, 'update'])->name('comptes.update');
             Route::delete('comptes/{compte}', [ComptesController::class, 'destroy'])->name('comptes.destroy');
+            Route::post('categories', [CategoriesController::class, 'store'])->name('categories.store');
+            Route::put('categories/{categorie}', [CategoriesController::class, 'update'])->name('categories.update');
+            Route::delete('categories/{categorie}', [CategoriesController::class, 'destroy'])->name('categories.destroy');
         });
     });
 });

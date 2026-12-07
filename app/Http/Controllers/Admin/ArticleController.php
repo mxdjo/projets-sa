@@ -35,7 +35,7 @@ class ArticleController extends Controller
         $article->auteur()->associate($request->user());
         $article->save();
 
-        return redirect()->route('admin.articles.index')->with('statut', "« {$article->nom} » a été ajouté au catalogue.");
+        return redirect()->route('admin.articles.index')->with('statut', "« {$article->nom} » a été ajouté avec succès au catalogue.");
     }
 
     public function update(ArticleRequest $request, Article $article): RedirectResponse
@@ -55,7 +55,7 @@ class ArticleController extends Controller
         $article->update($donnees);
         $this->photos->supprimer($ancienne);
 
-        return redirect()->route('admin.articles.index')->with('statut', "« {$article->nom} » a été modifié.");
+        return redirect()->route('admin.articles.index')->with('statut', "« {$article->nom} » a été modifié avec succès.");
     }
 
     public function destroy(Article $article): RedirectResponse
