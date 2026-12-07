@@ -6,12 +6,19 @@ use App\Http\Controllers\Controller;
 use App\Models\Article;
 use App\Models\Parametre;
 use App\Models\User;
+use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class TableauDeBordController extends Controller
 {
-    public function __invoke(): View
+    public function __invoke(Request $request): View
     {
+        $comptes = User::query()->withCount('articles')->orderByDesc('role')->orderBy('nom')->get();
+
+        // Filtre « Ajouté par » : un compte, « aucun » (compte supprimé) ou tous.
+        $membre = $request->query('membre');
+        $membre = $membre === 'aucun' || $comptes->contains('id', (int) $membre) ? $membre : null;
+
         return view('admin.tableau-de-bord', [
             'stats' => [
                 'Articles' => Article::query()->count(),
@@ -21,8 +28,12 @@ class TableauDeBordController extends Controller
                 'Comptes actifs' => User::query()->where('actif', true)->count(),
             ],
             'whatsapp' => Parametre::whatsappResponsable(),
-            'comptes' => User::query()->withCount('articles')->orderByDesc('role')->orderBy('nom')->get(),
-            'derniers' => Article::query()->with('auteur')->latest()->limit(5)->get(),
+            'comptes' => $comptes,
+            'membre' => $membre,
+            'articles' => Article::query()->with('auteur')->latest()->latest('id')
+                ->when($membre === 'aucun', fn ($q) => $q->whereNull('user_id'))
+                ->when($membre && $membre !== 'aucun', fn ($q) => $q->where('user_id', (int) $membre))
+                ->get(),
         ]);
     }
 }

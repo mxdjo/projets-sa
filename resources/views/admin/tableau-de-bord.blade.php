@@ -19,7 +19,7 @@
         </form>
 
         <h3>👥 Comptes</h3>
-        <p class="aide">Un <b>contributeur</b> ajoute ses articles (photo, nom, catégorie, prix, quantité) et ne voit que les siens.
+        <p class="aide">Un <b>membre de l'équipe</b> ajoute ses articles (photo, nom, catégorie, prix, quantité) et ne voit que les siens.
             Un <b>administrateur</b> a accès à tout. Transmettez le mot de passe initial à la personne : elle pourra le changer dans « Mon compte ».</p>
         <form method="post" action="{{ route('admin.comptes.store') }}" class="form">
             @csrf
@@ -38,7 +38,7 @@
                     <tr>
                         <td><b>{{ $compte->identifiant }}</b><br>
                             <span class="badge {{ $compte->actif ? '' : 'off' }}">{{ $compte->actif ? $compte->libelleRole() : 'Désactivé' }}</span></td>
-                        <td>{{ $compte->articles_count }}</td>
+                        <td><a href="{{ route('admin.tableau-de-bord', ['membre' => $compte->id]) }}#articles">{{ $compte->articles_count }}</a></td>
                         <td>
                             <form method="post" action="{{ route('admin.comptes.update', $compte) }}">
                                 @csrf @method('put')
@@ -63,17 +63,37 @@
             </table>
         </div>
 
-        <h3>🆕 Derniers articles ajoutés</h3>
-        <div class="list">
-            @forelse ($derniers as $a)
-                <div class="row">
-                    <x-photo :article="$a" />
-                    <div class="t"><b>{{ $a->nom }}</b><br><small>{{ $fcfa($a->prix) }} · Stock : {{ $a->stock }} · par {{ $a->auteur?->nom ?? '—' }}</small></div>
-                    <a class="btn edit" href="{{ route('admin.articles.edit', $a) }}">Modifier</a>
-                </div>
-            @empty
-                <i>Aucun article.</i>
-            @endforelse
+        <h3 id="articles">🧺 Articles et membres qui les ont ajoutés</h3>
+        <form method="get" action="{{ route('admin.tableau-de-bord') }}#articles" class="form" style="grid-template-columns:minmax(200px,320px) auto">
+            <label>Ajouté par<select name="membre" onchange="this.form.submit()">
+                <option value="">Tous les membres</option>
+                @foreach ($comptes as $compte)
+                    <option value="{{ $compte->id }}" @selected((string) $membre === (string) $compte->id)>{{ $compte->nom }} ({{ $compte->identifiant }})</option>
+                @endforeach
+                <option value="aucun" @selected($membre === 'aucun')>Compte supprimé</option>
+            </select></label>
+            <noscript><button class="btn">Filtrer</button></noscript>
+        </form>
+        <div class="tableau">
+            <table>
+                <thead><tr><th></th><th>Article</th><th>Catégorie</th><th>Prix</th><th>Stock</th><th>Ajouté par</th><th>Le</th><th></th></tr></thead>
+                <tbody>
+                @forelse ($articles as $a)
+                    <tr>
+                        <td style="width:52px"><x-photo :article="$a" classe="vignette" /></td>
+                        <td><b>{{ $a->nom }}</b></td>
+                        <td>{{ $a->categorie }}</td>
+                        <td>{{ $fcfa($a->prix) }}</td>
+                        <td>{{ $a->stock }}</td>
+                        <td>{{ $a->auteur ? $a->auteur->nom.' ('.$a->auteur->identifiant.')' : '—' }}</td>
+                        <td>{{ $a->created_at?->format('d/m/Y H:i') }}</td>
+                        <td><a class="btn edit" href="{{ route('admin.articles.edit', $a) }}">Modifier</a></td>
+                    </tr>
+                @empty
+                    <tr><td colspan="8"><i>Aucun article.</i></td></tr>
+                @endforelse
+                </tbody>
+            </table>
         </div>
     </section>
 </x-layouts.app>

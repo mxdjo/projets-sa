@@ -29,6 +29,24 @@ describe('tableau de bord', function () {
             ->assertSee('2250700000000')->assertSee('En rupture')->assertSee('awa');
     });
 
+    it('indique quel membre a ajouté chaque article et filtre par membre', function () {
+        $fatou = User::factory()->create(['nom' => 'Fatou Diallo', 'identifiant' => 'fatou']);
+        Article::factory()->for($this->contributeur, 'auteur')->create(['nom' => 'Sac de Awa']);
+        Article::factory()->for($fatou, 'auteur')->create(['nom' => 'Tasse de Fatou']);
+        Article::factory()->create(['nom' => 'Article orphelin']);
+
+        $this->actingAs($this->admin)->get('/admin/tableau-de-bord')
+            ->assertSeeInOrder(['Sac de Awa', 'Awa (awa)'])
+            ->assertSeeInOrder(['Tasse de Fatou', 'Fatou Diallo (fatou)'])
+            ->assertSee('Article orphelin');
+
+        $this->get('/admin/tableau-de-bord?membre='.$fatou->id)
+            ->assertSee('Tasse de Fatou')->assertDontSee('Sac de Awa')->assertDontSee('Article orphelin');
+        $this->get('/admin/tableau-de-bord?membre=aucun')
+            ->assertSee('Article orphelin')->assertDontSee('Tasse de Fatou');
+        $this->get('/admin/tableau-de-bord?membre=999999')->assertSee('Sac de Awa')->assertSee('Tasse de Fatou');
+    });
+
     it('enregistre le numéro WhatsApp de la responsable', function () {
         $this->actingAs($this->admin)->put('/admin/parametres', ['whatsapp' => '00225 07 11 22 33 44'])->assertSessionHasNoErrors();
         expect(Parametre::whatsappResponsable())->toBe('2250711223344');

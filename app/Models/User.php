@@ -20,7 +20,7 @@ class User extends Authenticatable
 
     public const CONTRIBUTEUR = 'contributeur';
 
-    public const ROLES = [self::ADMIN => 'Administrateur', self::CONTRIBUTEUR => 'Contributeur'];
+    public const ROLES = [self::ADMIN => 'Administrateur', self::CONTRIBUTEUR => "Membre de l'équipe"];
 
     protected function casts(): array
     {
