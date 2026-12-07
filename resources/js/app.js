@@ -21,3 +21,27 @@ document.querySelectorAll('.card[data-prix]').forEach(carte => {
     carte.querySelector('.wa').href = `https://wa.me/${wa}?text=${encodeURIComponent(message)}`;
   });
 });
+
+// Back office : aperçu de la photo et rotation (appliquée par le serveur à l'enregistrement).
+document.querySelectorAll('[data-photo]').forEach(zone => {
+  const fichier = zone.querySelector('input[type=file]');
+  const apercu = zone.querySelector('img.prev');
+  const rotation = zone.querySelector('input[name=rotation]');
+  const pivots = zone.querySelector('.pivots');
+  const appliquer = deg => {
+    rotation.value = deg;
+    apercu.style.transform = `rotate(${deg}deg)`;
+  };
+
+  fichier.addEventListener('change', () => {
+    const f = fichier.files[0];
+    if (!f) return;
+    apercu.src = URL.createObjectURL(f);
+    apercu.hidden = false;
+    pivots.hidden = false;
+    appliquer(0);
+  });
+  zone.querySelectorAll('[data-pivot]').forEach(b => b.addEventListener('click', () => {
+    appliquer((Number(rotation.value) + Number(b.dataset.pivot)) % 360);
+  }));
+});

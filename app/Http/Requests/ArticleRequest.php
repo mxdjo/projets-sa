@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Services\Photos;
 use App\Support\Categories;
 use App\Support\Whatsapp;
 use Illuminate\Foundation\Http\FormRequest;
@@ -40,6 +41,7 @@ class ArticleRequest extends FormRequest
             'prix' => ['required', 'integer', 'min:1', 'max:100000000'],
             'stock' => ['required', 'integer', 'min:0', 'max:100000'],
             'photo' => [$creation ? 'required' : 'nullable', 'image', 'max:10240'],
+            'rotation' => ['nullable', 'integer', Rule::in(Photos::ROTATIONS)],
         ] + ($this->estAdmin() ? [
             'whatsapp' => ['nullable', 'digits_between:8,15'],
         ] : []);

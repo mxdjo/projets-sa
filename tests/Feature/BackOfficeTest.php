@@ -143,6 +143,51 @@ describe('articles', function () {
         expect($sien->fresh()->stock)->toBe(0);
     });
 
+    it('accepte un prix qui n\'est pas un multiple de 100', function () {
+        $this->actingAs($this->contributeur)->post('/admin/articles', [
+            'nom' => 'Tasse', 'categorie' => 'Tasses', 'prix' => 12350, 'stock' => 3,
+            'photo' => UploadedFile::fake()->image('t.jpg'),
+        ])->assertSessionHasNoErrors();
+
+        expect(Article::query()->sole()->prix)->toBe(12350);
+    });
+
+    it("fait pivoter la photo envoyée selon l'angle choisi", function () {
+        $this->actingAs($this->contributeur)->post('/admin/articles', [
+            'nom' => 'Parapluie', 'categorie' => 'Parapluies', 'prix' => 5000, 'stock' => 1,
+            'photo' => UploadedFile::fake()->image('p.jpg', 1600, 1200), 'rotation' => 90,
+        ])->assertSessionHasNoErrors();
+
+        [$largeur, $hauteur] = getimagesizefromstring(Storage::disk('public')->get(Article::query()->sole()->photo));
+        expect([$largeur, $hauteur])->toBe([525, 700]); // 700×525 tourné d'un quart
+    });
+
+    it("fait pivoter la photo d'un article existant sans nouvel envoi", function () {
+        $this->actingAs($this->contributeur)->post('/admin/articles', [
+            'nom' => 'Verre', 'categorie' => 'Verres', 'prix' => 2000, 'stock' => 6,
+            'photo' => UploadedFile::fake()->image('v.jpg', 800, 400),
+        ]);
+        $article = Article::query()->sole();
+        $ancienne = $article->photo;
+
+        $this->put("/admin/articles/{$article->id}", [
+            'nom' => 'Verre', 'categorie' => 'Verres', 'prix' => 2000, 'stock' => 6, 'rotation' => 270,
+        ])->assertSessionHasNoErrors();
+
+        $nouvelle = $article->fresh()->photo;
+        expect($nouvelle)->not->toBe($ancienne);
+        Storage::disk('public')->assertMissing($ancienne);
+        expect(array_slice(getimagesizefromstring(Storage::disk('public')->get($nouvelle)), 0, 2))->toBe([350, 700]);
+    });
+
+    it('refuse un angle de rotation non prévu', function () {
+        $article = Article::factory()->for($this->contributeur, 'auteur')->create();
+
+        $this->actingAs($this->contributeur)->put("/admin/articles/{$article->id}", [
+            'nom' => $article->nom, 'categorie' => $article->categorie, 'prix' => 1000, 'stock' => 1, 'rotation' => 45,
+        ])->assertSessionHasErrors('rotation');
+    });
+
     it("remplace la photo et supprime l'ancienne", function () {
         $article = Article::factory()->create(['photo' => 'articles/ancienne.jpg']);
         Storage::disk('public')->put('articles/ancienne.jpg', 'x');

@@ -29,8 +29,8 @@ class ArticleController extends Controller
 
     public function store(ArticleRequest $request): RedirectResponse
     {
-        $article = new Article($request->safe()->except('photo'));
-        $article->photo = $this->photos->enregistrer($request->file('photo'));
+        $article = new Article($request->safe()->except(['photo', 'rotation']));
+        $article->photo = $this->photos->enregistrer($request->file('photo'), $request->integer('rotation'));
         $article->position = (int) Article::query()->max('position') + 1;
         $article->auteur()->associate($request->user());
         $article->save();
@@ -42,11 +42,15 @@ class ArticleController extends Controller
     {
         Gate::authorize('update', $article);
 
-        $donnees = $request->safe()->except('photo');
+        $donnees = $request->safe()->except(['photo', 'rotation']);
+        $rotation = $request->integer('rotation');
         $ancienne = null;
         if ($request->hasFile('photo')) {
             $ancienne = $article->photo;
-            $donnees['photo'] = $this->photos->enregistrer($request->file('photo'));
+            $donnees['photo'] = $this->photos->enregistrer($request->file('photo'), $rotation);
+        } elseif ($rotation && $article->photo) {
+            $ancienne = $article->photo;
+            $donnees['photo'] = $this->photos->pivoter($article->photo, $rotation);
         }
         $article->update($donnees);
         $this->photos->supprimer($ancienne);

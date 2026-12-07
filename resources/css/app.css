@@ -12,6 +12,7 @@
   }
 }
 *{box-sizing:border-box}
+[hidden]{display:none !important}
 body{margin:0;background:var(--bg);color:var(--text);font-family:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;line-height:1.5}
 a{color:inherit}
 header{background:linear-gradient(135deg,var(--sky),var(--sky-soft) 70%);padding:14px 20px;position:sticky;top:0;z-index:5;border-bottom:3px solid var(--sun-strong)}
@@ -91,3 +92,6 @@ footer{text-align:center;padding:24px 20px 40px;color:var(--muted);font-size:.9r
 .aide{color:var(--muted);font-size:.88rem;margin:0 0 10px}
 .btn.petit{padding:6px 12px;font-size:.85rem;font-weight:600}
 .vignette{width:44px;height:44px;border-radius:8px;object-fit:cover;display:block}
+.photo-zone{display:flex;flex-direction:column;gap:8px}
+.photo-zone .prev{width:120px;height:120px;transition:transform .2s}
+.pivots{display:flex;gap:6px;flex-wrap:wrap}
