@@ -2,6 +2,7 @@
 
 use App\Models\Article;
 use App\Models\Parametre;
+use App\Models\User;
 
 beforeEach(fn () => Parametre::ecrire(Parametre::WHATSAPP, '2250700000000'));
 
@@ -45,4 +46,14 @@ it("ordonne les filtres selon la liste des catégories et n'affiche que celles u
     Article::factory()->create(['categorie' => 'Tasses']);
 
     $this->get('/')->assertSeeInOrder(['Tous', 'Pagnes', 'Tasses', 'Parapluies'])->assertDontSee('Bracelets');
+});
+
+it('affiche un bouton de connexion pour les visiteurs, remplacé par le menu une fois connecté', function () {
+    $bouton = 'class="btn alt petit" href="'.route('admin.connexion').'"';
+
+    $this->get('/')->assertSee($bouton, false);
+    $this->get('/admin/connexion')->assertDontSee($bouton, false);
+
+    $this->actingAs(User::factory()->create())->get('/')
+        ->assertDontSee($bouton, false)->assertSee('Se déconnecter');
 });

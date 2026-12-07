@@ -20,6 +20,10 @@
                 <a class="btn alt {{ request()->routeIs('admin.mon-compte') ? 'on' : '' }}" href="{{ route('admin.mon-compte') }}">👤 {{ auth()->user()->nom }}</a>
                 <form method="post" action="{{ route('admin.deconnexion') }}">@csrf<button class="btn alt">Se déconnecter</button></form>
             </nav>
+        @else
+            @unless (request()->routeIs('admin.connexion'))
+                <a class="btn alt petit" href="{{ route('admin.connexion') }}">🔒 Connexion</a>
+            @endunless
         @endauth
     </div>
 </header>

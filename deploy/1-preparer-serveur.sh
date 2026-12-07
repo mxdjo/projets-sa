@@ -15,7 +15,7 @@ chown eck:nginx "$APP"
 
 echo "==> Droits sudo limités pour le déploiement"
 cat > /etc/sudoers.d/projets-sa <<SUDO
-eck ALL=(root) NOPASSWD: /usr/sbin/restorecon -R $APP/storage $APP/bootstrap/cache
+eck ALL=(root) NOPASSWD: /usr/sbin/restorecon -R $APP/storage $APP/bootstrap/cache, /usr/bin/systemctl reload php-fpm
 SUDO
 chmod 440 /etc/sudoers.d/projets-sa
 visudo -cf /etc/sudoers.d/projets-sa
