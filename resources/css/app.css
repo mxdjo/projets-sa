@@ -101,3 +101,13 @@ footer{text-align:center;padding:24px 20px 40px;color:var(--muted);font-size:.9r
 .bandeau ul{margin:0;padding-left:18px}
 .bandeau button{background:none;border:0;font-size:1.3rem;line-height:1;cursor:pointer;color:inherit}
 @media (prefers-color-scheme: dark){.bandeau.ok{background:#12372a;color:#b9f0d2;border-color:#2d7a55}}
+/* Page d'un article */
+a.name{text-decoration:none}
+a.name:hover{text-decoration:underline}
+.lien-photo{display:block}
+.fiche{max-width:900px;margin:8px auto 0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.fiche:hover{transform:none}
+.fiche img{height:100%}
+.fiche h1.name{margin:0;font-size:1.6rem;line-height:1.25}
+.fiche .info{padding:24px;gap:10px}
+@media (max-width:700px){.fiche{grid-template-columns:1fr}}

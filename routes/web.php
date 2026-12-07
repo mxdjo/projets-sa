@@ -12,6 +12,7 @@ use App\Http\Controllers\CatalogueController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', CatalogueController::class)->name('catalogue');
+Route::get('articles/{article}', [CatalogueController::class, 'show'])->name('article');
 
 Route::prefix('admin')->name('admin.')->group(function () {
     Route::middleware('guest')->group(function () {

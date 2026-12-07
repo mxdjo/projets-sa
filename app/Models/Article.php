@@ -48,14 +48,22 @@ class Article extends Model
         return $this->whatsapp ?: Parametre::whatsappResponsable();
     }
 
+    /** Page publique de l'article : son lien dans le message WhatsApp affiche un aperçu avec la photo. */
+    public function url(): string
+    {
+        return route('article', $this);
+    }
+
     public function messageCommande(int $quantite): string
     {
         return sprintf(
-            'Bonjour, je souhaite commander %d × « %s » (%s l\'unité). Total : %s.',
+            "Bonjour, je souhaite commander %d × « %s » (%s l'unité). Total : %s.\nRéf. %d : %s",
             $quantite,
             $this->nom,
             Whatsapp::formaterPrix($this->prix),
             Whatsapp::formaterPrix($this->prix * $quantite),
+            $this->id,
+            $this->url(),
         );
     }
 

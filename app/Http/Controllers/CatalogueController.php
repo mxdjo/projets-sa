@@ -9,6 +9,11 @@ use Illuminate\View\View;
 
 class CatalogueController extends Controller
 {
+    public function show(Article $article): View
+    {
+        return view('article', ['article' => $article]);
+    }
+
     public function __invoke(Request $request): View
     {
         // Seules les catégories qui ont des articles, dans l'ordre défini par l'administrateur.
